@@ -190,6 +190,59 @@ body.game-page {
             font-size: 17px;
         }
 
+        .game-page .leaderboard {
+            margin: 0 0 18px;
+            padding: 16px 18px;
+            border: 3px solid rgb(214, 214, 80);
+            border-radius: 16px;
+            background: #234e2d;
+        }
+
+        .game-page .leaderboard h2 {
+            margin: 0 0 10px;
+            color: rgb(226, 226, 12);
+            font-size: 24px;
+            text-decoration: none;
+        }
+
+        .game-page .leaderboard-status {
+            margin: 0;
+            color: rgb(229, 229, 85);
+            font-size: 17px;
+        }
+
+        .game-page .leaderboard-list {
+            display: grid;
+            gap: 6px;
+            margin: 0;
+            padding-left: 28px;
+            color: rgb(229, 229, 85);
+            font-size: 18px;
+        }
+
+        .game-page .leaderboard-row {
+            padding-left: 4px;
+        }
+
+        .game-page .leaderboard-row::marker {
+            color: yellow;
+            font-weight: bold;
+        }
+
+        .game-page .leaderboard-row > span {
+            display: inline-block;
+        }
+
+        .game-page .leaderboard-player {
+            width: calc(100% - 90px);
+            overflow-wrap: anywhere;
+        }
+
+        .game-page .leaderboard-row strong {
+            color: yellow;
+            text-align: right;
+        }
+
         .game-page .touch-controls {
             display: flex;
             gap: 8px;

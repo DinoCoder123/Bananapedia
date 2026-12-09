@@ -52,6 +52,12 @@
             </div>
         </div>
 
+        <section class="leaderboard" aria-labelledby="leaderboard-heading">
+            <h2 id="leaderboard-heading">Global leaderboard</h2>
+            <p id="leaderboard-status" class="leaderboard-status" aria-live="polite">Loading scores...</p>
+            <ol id="leaderboard-list" class="leaderboard-list"></ol>
+        </section>
+
         <section class="legend" aria-labelledby="banana-values-heading">
             <h2 id="banana-values-heading">Banana points</h2>
             <ul class="banana-list">
@@ -76,6 +82,8 @@
             const overlayTitle = document.getElementById("overlay-title");
             const overlayMessage = document.getElementById("overlay-message");
             const startButton = document.getElementById("start-button");
+            const leaderboardList = document.getElementById("leaderboard-list");
+            const leaderboardStatus = document.getElementById("leaderboard-status");
             const width = 960;
             const height = 540;
             const roundLength = 30;
@@ -133,6 +141,43 @@
                 scoreDisplay.textContent = score;
             }
 
+            async function loadLeaderboard() {
+                leaderboardStatus.textContent = "Loading scores...";
+                leaderboardList.replaceChildren();
+
+                const { data, error } = await db
+                    .from("leaderboard_scores")
+                    .select("player_name, score, created_at")
+                    .order("score", { ascending: false })
+                    .order("created_at", { ascending: true })
+                    .limit(10);
+
+                if (error) {
+                    console.error("Could not load leaderboard:", error.message);
+                    leaderboardStatus.textContent = "Couldn't load the leaderboard. Please try again later.";
+                    return;
+                }
+
+                if (data.length === 0) {
+                    leaderboardStatus.textContent = "No scores yet. Be the first to play!";
+                    return;
+                }
+
+                leaderboardStatus.textContent = "";
+                data.forEach(entry => {
+                    const row = document.createElement("li");
+                    const player = document.createElement("span");
+                    const points = document.createElement("strong");
+
+                    row.className = "leaderboard-row";
+                    player.className = "leaderboard-player";
+                    player.textContent = entry.player_name;
+                    points.textContent = `${entry.score} pts`;
+                    row.append(player, points);
+                    leaderboardList.append(row);
+                });
+            }
+
             function startGame() {
                 bananas = [];
                 caughtTypes = [];
@@ -147,12 +192,26 @@
                 lastTime = performance.now();
             }
 
-            function endGame() {
+            async function endGame() {
                 state = "over";
                 overlayTitle.textContent = "Time's up!";
                 overlayMessage.textContent = `You scored ${score} points. Ready to try for a new high score?`;
                 startButton.textContent = "Play again";
                 overlay.hidden = false;
+                const playerName = prompt("Name for the leaderboard?");
+                if (playerName?.trim()) {
+                    const { error } = await db.from("leaderboard_scores").insert({
+                        player_name: playerName.trim().slice(0, 20),
+                        score
+                    });
+
+                    if (error) {
+                        console.error("Could not submit score:", error.message);
+                        leaderboardStatus.textContent = "Your score couldn't be submitted. Please try again.";
+                    } else {
+                        await loadLeaderboard();
+                    }
+                }
             }
 
             function moveBasketTo(clientX) {
@@ -456,6 +515,7 @@
             document.addEventListener("pointercancel", () => { moveDirection = 0; });
 
             window.addEventListener("resize", resizeCanvas);
+            loadLeaderboard();
             resizeCanvas();
             requestAnimationFrame(frame);
         })();
